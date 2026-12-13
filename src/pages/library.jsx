@@ -1,86 +1,41 @@
-import { useState } from "react";
+import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 import { usePlayer } from "../player/PlayerContext";
-import { getMyPlaylists, getSavedTracks, getRecentlyPlayed, getTopTracks } from "../api/library";
 import LibraryHeader from "../components/library/LibraryHeader";
-import QuickAccess from "../components/library/QuickAccess";
-import RecentlyPlayed from "../components/library/RecentlyPlayed";
-import ListeningStats from "../components/library/ListeningStats";
-import LibraryCollection from "../components/library/LibraryCollection";
+import TrackList from "../components/tracks/TrackList";
 import "./Library.css";
 
 export default function Library() {
   const { playTrack } = usePlayer();
-  const [playlists, setPlaylists] = useState([]);
-  const [savedTracks, setSavedTracks] = useState([]);
-  const [recentTracks, setRecentTracks] = useState([]);
-  const [topTracks, setTopTracks] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [hasFetched, setHasFetched] = useState(false);
-
-  const loadLibrary = async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const [playlistData, savedData, recentData, topData] = await Promise.all([
-        getMyPlaylists(),
-        getSavedTracks(),
-        getRecentlyPlayed(),
-        getTopTracks(),
-      ]);
-
-      setPlaylists(playlistData);
-      setSavedTracks(savedData);
-      setRecentTracks(recentData);
-      setTopTracks(topData);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load your library.");
-    } finally {
-      setLoading(false);
-      setHasFetched(true);
-    }
-  };
-
-  if (!hasFetched && !loading && !error) {
-    loadLibrary();
-  }
+  const { source, items } = useSelector((state) => state.likedTracks);
 
   return (
     <div className="library-page-scroll">
-      <main className="lbpage">
+      <div className="lbpage">
         <LibraryHeader />
-
-        {loading && (
-          <div className="library-state">
-            <p>Loading your Spotify library...</p>
-          </div>
-        )}
-
-        {error && !loading && (
-          <div className="library-state library-error">
-            <p>{error}</p>
-            <button type="button" onClick={loadLibrary}>Try again</button>
-          </div>
-        )}
-
-        {!loading && !error && (
-          <>
-            <QuickAccess
-              savedTracks={savedTracks}
-              recentTracks={recentTracks}
-              topTracks={topTracks}
-            />
-            <RecentlyPlayed tracks={recentTracks} onPlay={(track) => playTrack(track.uri)} />
-            <ListeningStats
-              savedTracks={savedTracks}
-              recentTracks={recentTracks}
-              topTracks={topTracks}
-            />
-            <LibraryCollection playlists={playlists} />
-          </>
-        )}
-      </main>
+        <div className="lbheader">
+          <h1 className="lb-main-title">Liked <span>Songs</span></h1>
+          {source !== "loading" && (
+            <p className="lbdescription">
+              {source === "spotify" ? "Saved on Spotify" : "Saved in this browser"}
+              {" · "}{items.length} {items.length === 1 ? "song" : "songs"}
+            </p>
+          )}
+        </div>
+        <section className="liked-songs-playlist" aria-label="Liked Songs playlist">
+          {source === "loading" ? (
+            <p className="library-empty" role="status">Loading liked songs…</p>
+          ) : items.length ? (
+            <TrackList tracks={items} onPlay={(track) => playTrack(track.uri)} />
+          ) : (
+            <p className="library-empty">
+              {source === "local" ? (
+                <>Find a song in <Link to="/search">Search</Link> and tap its heart to save it.</>
+              ) : "Songs you save on Spotify will appear here."}
+            </p>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

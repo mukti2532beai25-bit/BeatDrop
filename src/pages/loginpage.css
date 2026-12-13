@@ -104,8 +104,12 @@
     color: white;
 }
 
-.spotify-login-btn:hover:not(:disabled) {
+button.spotify-login-btn:hover {
     background: #333;
+}
+
+.spotify-login-btn.auth-loader {
+    cursor: wait;
 }
 
 .spotify-icon {
@@ -120,7 +124,6 @@
     font-size: 9px;
 }
 
-.spotify-login-btn:disabled,
 .secondary-login-btn:disabled {
     cursor: wait;
     opacity: 0.6;

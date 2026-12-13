@@ -9,37 +9,32 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useAuth } from "../../auth/AuthContext";
-import { getMyPlaylists, getRecentlyPlayed, getTopTracks } from "../../api/library";
+import { getRecentlyPlayed, getTopTracks } from "../../api/library";
 import { usePlayer } from "../../player/PlayerContext";
 import "./MainContent.css";
 
 const FALLBACK_IMAGE = "https://placehold.co/400x400/24252a/d4ff32?text=♪";
 
-/**
- * A single unified card component for both tracks and playlists.
- */
-function SongCard({ title, subtitle, image, onPlay, showPlayButton = true }) {
+function TrackCard({ track, onPlay }) {
   return (
     <div className="music-card">
       <div className="card-img-wrapper">
         <img
-          src={image || FALLBACK_IMAGE}
+          src={track.image || FALLBACK_IMAGE}
           alt=""
           className="card-img"
         />
-        {showPlayButton && onPlay && (
-          <button
-            className="card-play-overlay"
-            type="button"
-            title={"Play " + title}
-            onClick={onPlay}
-          >
-            <Play size={18} fill="#121212" color="#121212" />
-          </button>
-        )}
+        <button
+          className="card-play-overlay"
+          type="button"
+          title={"Play " + track.name}
+          onClick={() => onPlay(track)}
+        >
+          <Play size={18} fill="#121212" color="#121212" />
+        </button>
       </div>
-      <h4>{title}</h4>
-      <p>{subtitle}</p>
+      <h4>{track.name}</h4>
+      <p>{track.artists || "Unknown artist"}</p>
     </div>
   );
 }
@@ -51,7 +46,6 @@ export default function MainContent() {
   const [activeFilter, setActiveFilter] = useState("all");
   const [topTracks, setTopTracks] = useState([]);
   const [recentTracks, setRecentTracks] = useState([]);
-  const [playlists, setPlaylists] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -60,15 +54,13 @@ export default function MainContent() {
     setError("");
 
     try {
-      const [top, recent, ownedPlaylists] = await Promise.all([
+      const [top, recent] = await Promise.all([
         getTopTracks(),
         getRecentlyPlayed(),
-        getMyPlaylists(),
       ]);
 
       setTopTracks(top);
       setRecentTracks(recent);
-      setPlaylists(ownedPlaylists);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load your home page.");
     } finally {
@@ -120,7 +112,7 @@ export default function MainContent() {
             <div className="hero-content">
               <div className="hero-badge">
                 <Sparkles size={14} className="hero-badge-icon" />
-                <span>YOUR BEATROP, YOUR SPACE</span>
+                <span>YOUR SPOTIFY, YOUR SPACE</span>
               </div>
               <h1 className="hero-title1">Good music starts here.</h1>
               <p className="hero-desc">
@@ -138,7 +130,7 @@ export default function MainContent() {
                   <span>{featuredTrack ? "Listen Now" : "No track ready"}</span>
                 </button>
                 <Link to="/library" className="hero-secondary-btn">
-                  View Library
+                  Liked Songs
                 </Link>
               </div>
             </div>
@@ -164,7 +156,7 @@ export default function MainContent() {
 
         {loading && (
           <div className="home-state">
-            <p>Loading your Beatrop library...</p>
+            <p>Loading your Spotify library...</p>
           </div>
         )}
 
@@ -179,28 +171,19 @@ export default function MainContent() {
           <HomeSections
             topTracks={topTracks}
             recentTracks={recentTracks}
-            playlists={playlists}
             onPlay={handlePlay}
           />
         )}
 
         {!loading && !error && activeFilter === "music" && (
           <section className="music-section">
-            <SectionHeader title="Your top tracks" subtitle="Based on your Beatrop listening history" />
+            <SectionHeader title="Your top tracks" subtitle="Based on your Spotify listening history" />
             <div className="card-grid">
-              {topTracks.length ? (
-                topTracks.map((track) => (
-                  <SongCard
-                    key={track.id || track.uri}
-                    title={track.name}
-                    subtitle={track.artists || "Unknown artist"}
-                    image={track.image}
-                    onPlay={() => handlePlay(track)}
-                  />
-                ))
-              ) : (
-                <EmptySection text="Beatrop has not returned any top tracks yet." />
-              )}
+              {topTracks.length
+                ? topTracks.map((track) => (
+                    <TrackCard key={track.id || track.uri} track={track} onPlay={handlePlay} />
+                  ))
+                : <EmptySection text="Spotify has not returned any top tracks yet." />}
             </div>
           </section>
         )}
@@ -209,63 +192,28 @@ export default function MainContent() {
   );
 }
 
-function HomeSections({ topTracks, recentTracks, playlists, onPlay }) {
+function HomeSections({ topTracks, recentTracks, onPlay }) {
   return (
     <>
       <section className="music-section">
-        <SectionHeader title="Your top tracks" subtitle="Based on your Beatrop listening history" />
+        <SectionHeader title="Your top tracks" subtitle="Based on your Spotify listening history" />
         <div className="card-grid">
-          {topTracks.length ? (
-            topTracks.slice(0, 6).map((track) => (
-              <SongCard
-                key={track.id || track.uri}
-                title={track.name}
-                subtitle={track.artists || "Unknown artist"}
-                image={track.image}
-                onPlay={() => onPlay(track)}
-              />
-            ))
-          ) : (
-            <EmptySection text="Beatrop has not returned any top tracks yet." />
-          )}
+          {topTracks.length
+            ? topTracks.slice(0, 6).map((track) => (
+                <TrackCard key={track.id || track.uri} track={track} onPlay={onPlay} />
+              ))
+            : <EmptySection text="Spotify has not returned any top tracks yet." />}
         </div>
       </section>
 
       <section className="music-section">
         <SectionHeader title="Recently played" subtitle="Tracks you listened to recently" />
         <div className="card-grid">
-          {recentTracks.length ? (
-            recentTracks.slice(0, 6).map((track) => (
-              <SongCard
-                key={track.id || track.uri}
-                title={track.name}
-                subtitle={track.artists || "Unknown artist"}
-                image={track.image}
-                onPlay={() => onPlay(track)}
-              />
-            ))
-          ) : (
-            <EmptySection text="Nothing played recently." />
-          )}
-        </div>
-      </section>
-
-      <section className="music-section">
-        <SectionHeader title="Your playlists" subtitle="Playlists from your Beatrop account" />
-        <div className="card-grid">
-          {playlists.length ? (
-            playlists.slice(0, 6).map((playlist) => (
-              <SongCard
-                key={playlist.id || playlist.name}
-                title={playlist.name}
-                subtitle={`${playlist.trackCount} tracks`}
-                image={playlist.image}
-                showPlayButton={false}
-              />
-            ))
-          ) : (
-            <EmptySection text="You do not have any playlists available." />
-          )}
+          {recentTracks.length
+            ? recentTracks.slice(0, 6).map((track) => (
+                <TrackCard key={track.id || track.uri} track={track} onPlay={onPlay} />
+              ))
+            : <EmptySection text="Nothing played recently." />}
         </div>
       </section>
     </>

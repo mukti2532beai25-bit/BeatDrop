@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { STATE_KEY, exchangeCodeForToken } from "./auth";
 import { useAuth } from "./AuthContext";
+import AuthLoader from "./AuthLoader";
 
 export default function Callback() {
   const navigate = useNavigate();
@@ -48,6 +49,6 @@ export default function Callback() {
     finishLogin();
   }, [navigate, loadUser]);
 
-  return <p>Logging you in...</p>;
+  return <AuthLoader label="Signing in to Spotify…" />;
 }
 

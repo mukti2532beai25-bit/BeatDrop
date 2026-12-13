@@ -210,7 +210,7 @@
   }
 
   .song-info p,
-  .heart-btn,
+  .player-left .heart-btn,
   .player-right > .icon-btn,
   .volume-container {
     display: none;

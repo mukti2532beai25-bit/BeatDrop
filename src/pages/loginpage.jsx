@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { ArrowLeft, Headphones } from "lucide-react";
 import { Link } from "react-router-dom";
 import { login } from "../auth/auth";
+import AuthLoader from "../auth/AuthLoader";
 import "./loginpage.css";
 
 export default function LoginForm() {
@@ -16,7 +17,7 @@ export default function LoginForm() {
       await login();
     } catch (err) {
       setIsLoading(false);
-      setError(err instanceof Error ? err.message : "Unable to start BeatDrop login.");
+      setError(err instanceof Error ? err.message : "Unable to start Spotify login.");
     }
   };
 
@@ -38,23 +39,20 @@ export default function LoginForm() {
         <p className="login-label">WELCOME BACK</p>
         <h1>Log in to BeatDrop</h1>
         <p className="login-description">
-          Connect your BeatDrop account to start listening.
+          Connect your Spotify account to start listening.
         </p>
 
-        <button
-          className="spotify-login-btn"
-          type="button"
-          onClick={handleSpotifyLogin}
-          disabled={isLoading}
-        >
-          <span className="spotify-icon">●</span>
-          {isLoading ? "Connecting..." : "Continue with BeatDrop"}
-        </button>
+        {isLoading ? <AuthLoader inline /> : (
+          <button className="spotify-login-btn" type="button" onClick={handleSpotifyLogin}>
+            <span className="spotify-icon">●</span>
+            Continue with Spotify
+          </button>
+        )}
 
         {error && <p className="error-text" role="alert">{error}</p>}
 
         <p className="login-note">
-          You will be redirected to BeatDrop for secure sign-in.
+          You will be redirected to Spotify for secure sign-in.
         </p>
 
         <div className="login-divider">
@@ -67,7 +65,7 @@ export default function LoginForm() {
           onClick={handleSpotifyLogin}
           disabled={isLoading}
         >
-          Create an account with BeatDrop
+          Create an account with Spotify
         </button>
       </section>
     </main>

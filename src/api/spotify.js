@@ -20,6 +20,7 @@ export async function spotifyFetch(path, options = {}, retried = false) {
     method: method,
     headers: headers,
     body: body ? JSON.stringify(body) : undefined,
+    signal: options.signal,
   });
 
   // 4. 204 means "done, nothing to send back" (for example after starting playback)

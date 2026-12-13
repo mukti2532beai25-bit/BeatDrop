@@ -3,13 +3,14 @@
 
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "./AuthContext";
+import AuthLoader from "./AuthLoader";
 
 export default function ProtectedRoute() {
   const { isLoggedIn, loading } = useAuth();
 
   // we don't know yet if the user is logged in, so wait
   if (loading) {
-    return <p>Loading...</p>;
+    return <AuthLoader label="Checking your Spotify session…" />;
   }
 
   if (!isLoggedIn) {

@@ -11,8 +11,7 @@ const SCOPES = [
   "streaming", "user-read-email", "user-read-private",
   "user-read-playback-state", "user-modify-playback-state",
   "user-top-read", "user-read-recently-played",
-  "user-library-read", "user-library-modify",
-  "playlist-read-private", "playlist-read-collaborative",
+  "user-library-read",
 ].join(" ");
 
 
