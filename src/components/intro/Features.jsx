@@ -1,48 +1,36 @@
-import React from 'react';
+import { Headphones, Heart, Search } from 'lucide-react';
 
-const Features = () => {
+const features = [
+  {
+    icon: Search,
+    title: 'Search Spotify',
+    description: 'Find tracks by song name, artist, or the album you have in mind.',
+  },
+  {
+    icon: Heart,
+    title: 'Keep your favorites',
+    description: 'Tap the heart to add a track to Liked Songs and pick it up again later.',
+  },
+  {
+    icon: Headphones,
+    title: 'Play in your browser',
+    description: 'Listen and control playback in the web player with Spotify Premium.',
+  },
+];
+
+export default function Features() {
   return (
-    <section id="features" className="features-section">
-      <h2 className="section-serif-title text-center">Browse all <span>features</span></h2>
-
-      <div className="features-container">
-        <div className="feature-box box-large dark-bg">
-          <div className="feature-text-content">
-            <h3>Lossless Hi-Fi Audio</h3>
-            <p>Experience studio-quality sound. Hear every breath, every string scratch, and every 808 drop exactly as the artist intended.</p>
-          </div>
-        </div>
-
-        <div className="features-row-small">
-          <div className="feature-box box-small lime-bg">
-            <div className="box-icon">✦</div>
-            <h3>Algorithmic Discovery</h3>
-            <p>Our neural networks analyze your listening habits to predict your next favorite obsession.</p>
-          </div>
-
-          <div className="feature-box box-small light-bg border-bg">
-            <div className="box-icon">☁️</div>
-            <h3>Offline Vault</h3>
-            <p>Going off the grid? Download up to 10,000 tracks directly to your local storage for zero-buffering playback.</p>
-          </div>
-        </div>
-
-        <div className="feature-box box-wide dark-bg">
-          <div className="wide-content-left">
-            <h3>Cross-Platform Sync</h3>
-            <p>Start a playlist on your desktop web app, pause it, and seamlessly resume on your phone during your commute. BeatDrop remembers exactly where you left the groove.</p>
-          </div>
-          <div className="wide-content-right">
-            <img
-              src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=600&q=80"
-              alt="Mobile Sync App"
-              className="side-img"
-            />
-          </div>
-        </div>
+    <section id="features" className="landing-shell landing-section">
+      <h2 className="landing-heading">Find it. Save it. <em>Play it.</em></h2>
+      <div className="landing-feature-grid">
+        {features.map(({ icon: Icon, title, description }) => (
+          <article className="landing-feature" key={title}>
+            <div className="landing-feature-icon"><Icon size={22} aria-hidden="true" /></div>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </article>
+        ))}
       </div>
     </section>
   );
-};
-
-export default Features;
+}

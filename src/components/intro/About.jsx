@@ -1,28 +1,25 @@
-import React from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-const About = () => {
+export default function About() {
   return (
-    <section id="about" className="about-section">
-      <div className="about-content">
-        <div className="about-image-block">
-          <img
-            src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80"
-            alt="High-end Studio Equipment"
-            className="about-main-img"
-          />
-        </div>
-        <div className="about-text">
-          <h2 className="section-serif-title">What is <span>BeatDrop?</span></h2>
-          <p>
-            BeatDrop is not just another media player; it is a living, breathing ecosystem of sound. We bridge the gap between underground bedroom producers and mainstream audiophiles.
-          </p>
-          <p>
-            By decentralizing the catalog and focusing purely on the acoustic experience, BeatDrop strips away the visual clutter of modern social media and returns music to its purest form. Whether you are hunting for lofi beats for a late-night coding session or high-energy EDM for a workout, BeatDrop curates the exact vibration your soul requires.
-          </p>
+    <section id="about" className="landing-shell landing-section">
+      <div className="landing-about">
+        <img
+          src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=600&q=80"
+          alt="Smartphone on a desk"
+          width={600}
+          height={400}
+          loading="lazy"
+        />
+        <div className="landing-about-copy">
+          <h2 className="landing-heading">Your Spotify library, <em>in one place.</em></h2>
+          <p>Connect Spotify to bring your saved tracks into BeatDrop. Songs you heart in BeatDrop stay in this browser, ready for your next listening session.</p>
+          <Link to="/login" className="landing-explore">
+            Connect Spotify <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </section>
   );
-};
-
-export default About;
+}

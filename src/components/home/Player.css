@@ -193,13 +193,22 @@
   }
 
   .player-left {
-    width: 34%;
+    width: 48%;
     gap: 8px;
   }
 
   .album-art {
     width: 42px;
     height: 42px;
+  }
+
+  .album-art,
+  .heart-btn {
+    flex-shrink: 0;
+  }
+
+  .song-info {
+    min-width: 0;
   }
 
   .song-info h4 {
@@ -210,14 +219,12 @@
   }
 
   .song-info p,
-  .player-left .heart-btn,
-  .player-right > .icon-btn,
-  .volume-container {
+  .player-right {
     display: none;
   }
 
   .player-center {
-    width: 62%;
+    width: 48%;
   }
 
   .player-controls {

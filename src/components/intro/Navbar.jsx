@@ -1,23 +1,23 @@
-import React from 'react';
-import { Link } from "react-router-dom";
+import { ArrowUpRight, AudioLines } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-const Navbar = () => {
+export default function Navbar() {
   return (
-    <nav className="navbar">
-      <div className="nav-logo">
-        <span className="logo-icon">◉</span>
-        <span className="logo-text">BeatDrop</span>
-      </div>
-      <div className="nav-links">
-        <a href="#about" className="nav-link">About</a>
-        <a href="#features" className="nav-link">Features</a>
-        <a href="#tech" className="nav-link">Tech</a>
-        <Link to="/login" className="btn-secondary btn-sm" style={{ textDecoration: 'none' }}>
-          Login
+    <header className="landing-header">
+      <nav className="landing-shell landing-nav" aria-label="Main navigation">
+        <a href="#top" className="landing-brand">
+          <AudioLines className="landing-brand-icon" size={18} aria-hidden="true" />
+          BeatDrop
+        </a>
+        <div className="landing-nav-links">
+          <a href="#features">Features</a>
+          <a href="#about">About</a>
+          <a href="#tech">Tech</a>
+        </div>
+        <Link to="/login" className="landing-login">
+          Log in <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
-};
-
-export default Navbar;
+}
