@@ -9,7 +9,7 @@ export default function Hero() {
           <h1 id="landing-title">
             The rhythm in your head. <em>On repeat.</em>
           </h1>
-          <p>Find your next favorite on Spotify, save the songs you love, and listen right in your browser.</p>
+          <p>Find your next favorite on BeatDrop, save the songs you love, and listen right in your browser.</p>
           <div className="landing-actions">
             <Link to="/login" className="landing-button">
               Start listening <ArrowRight size={18} aria-hidden="true" />
@@ -29,7 +29,7 @@ export default function Hero() {
           />
           <Link to="/library" className="landing-likes-link">
             <span className="landing-likes-icon"><Heart size={20} aria-hidden="true" /></span>
-            <span><strong>Liked Songs</strong><small>Spotify saves and browser likes</small></span>
+            <span><strong>Liked Songs</strong><small>BeatDrop saves and browser likes</small></span>
             <ArrowUpRight size={18} aria-hidden="true" />
           </Link>
         </div>

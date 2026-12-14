@@ -39,20 +39,20 @@ export default function LoginForm() {
         <p className="login-label">WELCOME BACK</p>
         <h1>Log in to BeatDrop</h1>
         <p className="login-description">
-          Connect your Spotify account to start listening.
+          Connect your BeatDrop account to start listening.
         </p>
 
         {isLoading ? <AuthLoader inline /> : (
           <button className="spotify-login-btn" type="button" onClick={handleSpotifyLogin}>
             <span className="spotify-icon">●</span>
-            Continue with Spotify
+            Continue with BeatDrop
           </button>
         )}
 
         {error && <p className="error-text" role="alert">{error}</p>}
 
         <p className="login-note">
-          You will be redirected to Spotify for secure sign-in.
+          You will be redirected to BeatDrop for secure sign-in.
         </p>
 
         <div className="login-divider">
@@ -65,7 +65,7 @@ export default function LoginForm() {
           onClick={handleSpotifyLogin}
           disabled={isLoading}
         >
-          Create an account with Spotify
+          Create an account with BeatDrop
         </button>
       </section>
     </main>

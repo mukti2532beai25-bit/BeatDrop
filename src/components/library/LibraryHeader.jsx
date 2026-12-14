@@ -19,9 +19,9 @@ function LibraryHeader() {
           </button>
         </div>
 
-        <button className="lb-search-bar" type="button" onClick={() => navigate("/search")} title="Search Spotify">
+        <button className="lb-search-bar" type="button" onClick={() => navigate("/search")} title="Search BeatDrop">
           <Search size={17} className="lb-search-icon" />
-          <span className="lb-search-input">Search Spotify...</span>
+          <span className="lb-search-input">Search BeatDrop...</span>
         </button>
 
         <div className="lb-nav-actions">

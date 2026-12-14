@@ -3,7 +3,7 @@ import { Headphones, Heart, Search } from 'lucide-react';
 const features = [
   {
     icon: Search,
-    title: 'Search Spotify',
+    title: 'Search BeatDrop',
     description: 'Find tracks by song name, artist, or the album you have in mind.',
   },
   {
@@ -14,7 +14,7 @@ const features = [
   {
     icon: Headphones,
     title: 'Play in your browser',
-    description: 'Listen and control playback in the web player with Spotify Premium.',
+    description: 'Listen and control playback in the web player with BeatDrop Premium.',
   },
 ];
 

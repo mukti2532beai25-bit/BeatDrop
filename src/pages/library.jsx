@@ -23,13 +23,13 @@ export default function Library() {
           <h1 className="lb-main-title">Liked <span>Songs</span></h1>
           {!loading && (
             <p className="lbdescription">
-              {source === "spotify" ? "Spotify and browser likes" : "Saved in this browser"}
+              {source === "spotify" ? "BeatDrop and browser likes" : "Saved in this browser"}
               {" · "}{items.length} {items.length === 1 ? "song" : "songs"}
             </p>
           )}
         </div>
         <section className="liked-songs-playlist" aria-label="Liked Songs playlist">
-          {loading && <p className="library-empty" role="status">Loading Spotify likes…</p>}
+          {loading && <p className="library-empty" role="status">Loading BeatDrop likes…</p>}
           {items.length > 0 && (
             <TrackList tracks={items} onPlay={(track) => playTrack(track.uri)} />
           )}

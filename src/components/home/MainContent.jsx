@@ -112,7 +112,7 @@ export default function MainContent() {
             <div className="hero-content">
               <div className="hero-badge">
                 <Sparkles size={14} className="hero-badge-icon" />
-                <span>YOUR SPOTIFY, YOUR SPACE</span>
+                <span>YOUR BeatDrop, YOUR SPACE</span>
               </div>
               <h1 className="hero-title1">Good music starts here.</h1>
               <p className="hero-desc">
@@ -156,7 +156,7 @@ export default function MainContent() {
 
         {loading && (
           <div className="home-state">
-            <p>Loading your Spotify library...</p>
+            <p>Loading your BeatDrop library...</p>
           </div>
         )}
 
@@ -177,13 +177,13 @@ export default function MainContent() {
 
         {!loading && !error && activeFilter === "music" && (
           <section className="music-section">
-            <SectionHeader title="Your top tracks" subtitle="Based on your Spotify listening history" />
+            <SectionHeader title="Your top tracks" subtitle="Based on your BeatDrop listening history" />
             <div className="card-grid">
               {topTracks.length
                 ? topTracks.map((track) => (
                     <TrackCard key={track.id || track.uri} track={track} onPlay={handlePlay} />
                   ))
-                : <EmptySection text="Spotify has not returned any top tracks yet." />}
+                : <EmptySection text="BeatDrop has not returned any top tracks yet." />}
             </div>
           </section>
         )}
@@ -202,7 +202,7 @@ function HomeSections({ topTracks, recentTracks, onPlay }) {
             ? topTracks.slice(0, 6).map((track) => (
                 <TrackCard key={track.id || track.uri} track={track} onPlay={onPlay} />
               ))
-            : <EmptySection text="Spotify has not returned any top tracks yet." />}
+            : <EmptySection text="BeatDrop has not returned any top tracks yet." />}
         </div>
       </section>
 

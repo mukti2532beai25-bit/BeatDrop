@@ -5,7 +5,7 @@ export default function TrackResults({ tracks, onPlay }) {
     <section className="track-results" aria-live="polite">
       <div className="search-section-heading">
         <div>
-          <p className="section-eyebrow">SPOTIFY RESULTS</p>
+          <p className="section-eyebrow">BEATDROP RESULTS</p>
           <h2>Songs</h2>
         </div>
         <span className="result-count">{tracks.length} shown</span>

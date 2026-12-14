@@ -13,10 +13,10 @@ export default function About() {
           loading="lazy"
         />
         <div className="landing-about-copy">
-          <h2 className="landing-heading">Your Spotify library, <em>in one place.</em></h2>
-          <p>Connect Spotify to bring your saved tracks into BeatDrop. Songs you heart in BeatDrop stay in this browser, ready for your next listening session.</p>
+          <h2 className="landing-heading">Your BeatDrop library, <em>in one place.</em></h2>
+          <p>Connect BeatDrop to bring your saved tracks into BeatDrop. Songs you heart in BeatDrop stay in this browser, ready for your next listening session.</p>
           <Link to="/login" className="landing-explore">
-            Connect Spotify <ArrowUpRight size={17} aria-hidden="true" />
+            Connect BeatDrop <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
         </div>
       </div>
