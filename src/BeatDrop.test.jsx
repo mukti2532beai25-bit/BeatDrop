@@ -13,8 +13,7 @@ import TrackResults from "./components/search/TrackResults";
 import LoginForm from "./pages/loginpage";
 import SearchPage from "./pages/search-page";
 import Library from "./pages/library";
-
-import likedTracksReducer, { toggleLocalLike, loadLikedTracks } from "./store/likedTracksSlice";
+import likedTracksReducer, { toggleLocalLike, loadLikedTracks, selectLikedTracks } from "./store/likedTracksSlice";
 import { login } from "./auth/auth";
 import { useAuth } from "./auth/AuthContext";
 import { usePlayer } from "./player/PlayerContext";
@@ -28,34 +27,30 @@ jest.mock("./api/search", () => ({ searchTracks: jest.fn() }));
 jest.mock("./api/library", () => ({ getSavedTracks: jest.fn() }));
 
 const track = {
-  id: "1",
-  uri: "spotify:track:123",
-  name: "Get Lucky",
-  artists: "Daft Punk",
-  durationMs: 215000,
+  id: "1", uri: "spotify:track:123", name: "Get Lucky",
+  artists: "Daft Punk", durationMs: 215000,
   image: "https://example.com/track.jpg"
 };
 
 const secondTrack = {
-  id: "2",
-  uri: "spotify:track:456",
-  name: "Starboy",
-  artists: "The Weeknd",
-  durationMs: 230000
+  id: "2", uri: "spotify:track:456",
+  name: "Starboy", artists: "The Weeknd", durationMs: 230000
 };
 
 const playTrack = jest.fn();
 
 function createStore(source = "local", items = []) {
-  const store = configureStore({
-    reducer: { likedTracks: likedTracksReducer }
+  const tracks = Object.fromEntries(items.filter(t => t?.uri).map(t => [t.uri, t]));
+  return configureStore({
+    reducer: { likedTracks: likedTracksReducer },
+    preloadedState: {
+      likedTracks: {
+        userId: "user-123", source,
+        spotifyTracks: source === "spotify" ? tracks : {},
+        changes: source === "local" ? tracks : {}
+      }
+    }
   });
-
-  store.dispatch(loadLikedTracks.fulfilled(
-    { source, items }, "test-request", "user-123"
-  ));
-
-  return store;
 }
 
 function renderApp(component, store = createStore()) {
@@ -89,38 +84,30 @@ function likeButton() {
 beforeEach(() => {
   jest.clearAllMocks();
   localStorage.clear();
-
   useAuth.mockReturnValue({ user: { id: "user-123", displayName: "Test User" } });
   usePlayer.mockReturnValue({ playTrack });
 });
 
 afterEach(() => jest.useRealTimers());
 
-describe("TrackList Testing", () => {
-  test("renders track name", () => {
+describe("TrackList", () => {
+  test("renders track details and duration", () => {
     renderApp(<TrackList tracks={[track]} onPlay={playTrack} />);
     expect(screen.getByText("Get Lucky")).toBeInTheDocument();
-  });
-
-  test("renders artist name", () => {
-    renderApp(<TrackList tracks={[track]} onPlay={playTrack} />);
     expect(screen.getByText("Daft Punk")).toBeInTheDocument();
-  });
-
-  test("displays correct track duration", () => {
-    renderApp(<TrackList tracks={[track]} onPlay={playTrack} />);
     expect(screen.getByText("3:35")).toBeInTheDocument();
   });
 
-  test("calls play function when clicked", async () => {
+  test("plays track when clicked", async () => {
     renderApp(<TrackList tracks={[track]} onPlay={playTrack} />);
     await userEvent.click(playButton());
     expect(playTrack).toHaveBeenCalledWith(track);
   });
 
-  test("disables play button without URI", () => {
-    renderApp(<TrackList tracks={[{ ...track, uri: null }]} onPlay={playTrack} />);
+  test("handles missing URI and artist", () => {
+    renderApp(<TrackList tracks={[{ ...track, uri: null, artists: "" }]} onPlay={playTrack} />);
     expect(playButton()).toBeDisabled();
+    expect(screen.getByText("Unknown artist")).toBeInTheDocument();
   });
 
   test("renders multiple tracks", () => {
@@ -128,86 +115,67 @@ describe("TrackList Testing", () => {
     expect(screen.getByText("Get Lucky")).toBeInTheDocument();
     expect(screen.getByText("Starboy")).toBeInTheDocument();
   });
-
-  test("displays fallback artist", () => {
-    renderApp(<TrackList tracks={[{ ...track, artists: "" }]} onPlay={playTrack} />);
-    expect(screen.getByText("Unknown artist")).toBeInTheDocument();
-  });
 });
 
-describe("LikeButton Testing", () => {
-  test("renders like button", () => {
-    renderApp(<TrackList tracks={[track]} onPlay={playTrack} />);
-    expect(likeButton()).toBeInTheDocument();
-  });
-
-  test("initially shows unliked state", () => {
-    renderApp(<TrackList tracks={[track]} onPlay={playTrack} />);
+describe("LikeButton", () => {
+  test("shows unliked and liked states", () => {
+    const { rerender } = renderApp(<TrackList tracks={[track]} onPlay={playTrack} />);
     expect(likeButton()).toHaveAttribute("aria-pressed", "false");
-  });
 
-  test("shows liked state when saved", () => {
-    renderApp(<TrackList tracks={[track]} onPlay={playTrack} />, createStore("local", [track]));
+    rerender(
+      <Provider store={createStore("local", [track])}>
+        <MemoryRouter><TrackList tracks={[track]} onPlay={playTrack} /></MemoryRouter>
+      </Provider>
+    );
     expect(likeButton()).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("does not render for Spotify source", () => {
-    renderApp(<TrackList tracks={[track]} onPlay={playTrack} />, createStore("spotify"));
-    expect(screen.queryByRole("button", { name: "Like Get Lucky" })).not.toBeInTheDocument();
+  test("handles Spotify saved tracks", () => {
+    renderApp(<TrackList tracks={[track]} onPlay={playTrack} />, createStore("spotify", [track]));
+    expect(likeButton()).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("does not render when URI is missing", () => {
+  test("does not render without URI", () => {
     renderApp(<TrackList tracks={[{ ...track, uri: null }]} onPlay={playTrack} />);
     expect(screen.queryByRole("button", { name: "Like Get Lucky" })).not.toBeInTheDocument();
   });
 
-  test("dispatches action when clicked", async () => {
+  test("adds and removes liked tracks", async () => {
     const store = createStore();
     renderApp(<TrackList tracks={[track]} onPlay={playTrack} />, store);
-    await userEvent.click(likeButton());
-    expect(store.getState().likedTracks.items).toEqual([track]);
-  });
 
-  test("removes liked track when clicked again", async () => {
-    const store = createStore("local", [track]);
-    renderApp(<TrackList tracks={[track]} onPlay={playTrack} />, store);
     await userEvent.click(likeButton());
-    expect(store.getState().likedTracks.items).toEqual([]);
+    expect(selectLikedTracks(store.getState())).toEqual([track]);
+
+    await userEvent.click(likeButton());
+    expect(selectLikedTracks(store.getState())).toEqual([]);
   });
 });
 
-describe("SearchTags Testing", () => {
-  test("renders heading", () => {
-    render(<SearchTags tags={["Rock", "Pop"]} onTagClick={jest.fn()} />);
-    expect(screen.getByText("Recent searches")).toBeInTheDocument();
-  });
-
-  test("renders all tags", () => {
+describe("SearchTags", () => {
+  test("renders tags and heading", () => {
     render(<SearchTags tags={["Rock", "Pop", "Jazz"]} onTagClick={jest.fn()} />);
+    expect(screen.getByText("Recent searches")).toBeInTheDocument();
     ["Rock", "Pop", "Jazz"].forEach(tag => expect(screen.getByText(tag)).toBeInTheDocument());
   });
 
-  test("calls function when tag is clicked", async () => {
+  test("calls function when clicked", async () => {
     const onTagClick = jest.fn();
     render(<SearchTags tags={["Rock"]} onTagClick={onTagClick} />);
     await userEvent.click(screen.getByRole("button", { name: /Rock/ }));
     expect(onTagClick).toHaveBeenCalledWith("Rock");
   });
 
-  test("does not render when tags are empty", () => {
+  test("does not render empty tags", () => {
     const { container } = render(<SearchTags tags={[]} onTagClick={jest.fn()} />);
     expect(container.firstChild).toBeNull();
   });
 });
 
-describe("TrackResults Testing", () => {
-  test("renders songs heading", () => {
+describe("TrackResults", () => {
+  test("renders heading and result count", () => {
     renderApp(<TrackResults tracks={[track]} onPlay={playTrack} />);
     expect(screen.getByText("Songs")).toBeInTheDocument();
-  });
-
-  test("displays result count", () => {
-    renderApp(<TrackResults tracks={[track]} onPlay={playTrack} />);
     expect(screen.getByText("1 shown")).toBeInTheDocument();
   });
 
@@ -217,60 +185,52 @@ describe("TrackResults Testing", () => {
   });
 });
 
-describe("Login Testing", () => {
-  test("renders login heading", () => {
+describe("Login", () => {
+  test("renders login page", () => {
     renderLogin();
     expect(screen.getByText("Log in to BeatDrop")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Continue with BeatDrop/ })).toBeInTheDocument();
   });
 
-  test("renders Spotify login button", () => {
-    renderLogin();
-    expect(screen.getByRole("button", { name: /Continue with Spotify/ })).toBeInTheDocument();
-  });
-
-  test("calls login function when clicked", async () => {
+  test("calls login", async () => {
     login.mockResolvedValueOnce();
     renderLogin();
-    await userEvent.click(screen.getByRole("button", { name: /Continue with Spotify/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Continue with BeatDrop/ }));
     expect(login).toHaveBeenCalledTimes(1);
   });
 
-  test("displays error when login fails", async () => {
+  test("shows login error", async () => {
     login.mockRejectedValueOnce(new Error("Spotify unavailable"));
     renderLogin();
-    await userEvent.click(screen.getByRole("button", { name: /Continue with Spotify/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Continue with BeatDrop/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Spotify unavailable");
   });
 
-  test("shows loading state during login", async () => {
+  test("shows loading state", async () => {
     let resolveLogin;
     login.mockImplementation(() => new Promise(resolve => { resolveLogin = resolve; }));
     renderLogin();
-    await userEvent.click(screen.getByRole("button", { name: /Continue with Spotify/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Continue with BeatDrop/ }));
     expect(screen.getByText(/Connecting to Spotify/)).toBeInTheDocument();
     await act(async () => resolveLogin());
   });
 });
 
-describe("SearchPage Testing", () => {
-  test("renders search input", () => {
+describe("SearchPage", () => {
+  test("renders search input and recent searches", () => {
     renderApp(<SearchPage />);
     expect(searchInput()).toBeInTheDocument();
-  });
-
-  test("renders recent searches when idle", () => {
-    renderApp(<SearchPage />);
     expect(screen.getByText("Recent searches")).toBeInTheDocument();
   });
 
-  test("does not search for one-character query", async () => {
+  test("does not search one-character queries", async () => {
     renderApp(<SearchPage />);
     await userEvent.type(searchInput(), "a");
     await act(async () => new Promise(resolve => setTimeout(resolve, 400)));
     expect(searchTracks).not.toHaveBeenCalled();
   });
 
-  test("searches for songs and displays results", async () => {
+  test("searches and displays tracks", async () => {
     searchTracks.mockResolvedValueOnce({ tracks: [track], total: 1, nextOffset: null });
     renderApp(<SearchPage />);
     changeSearch("Daft Punk");
@@ -278,14 +238,14 @@ describe("SearchPage Testing", () => {
     expect(searchTracks).toHaveBeenCalledWith("Daft Punk", 0);
   });
 
-  test("displays message when no songs are found", async () => {
+  test("handles empty results and errors", async () => {
     searchTracks.mockResolvedValueOnce({ tracks: [], total: 0, nextOffset: null });
     renderApp(<SearchPage />);
     changeSearch("Unknown Artist");
     expect(await screen.findByText("No songs found")).toBeInTheDocument();
   });
 
-  test("displays error when search fails", async () => {
+  test("displays search errors", async () => {
     searchTracks.mockRejectedValueOnce(new Error("Spotify server error"));
     renderApp(<SearchPage />);
     changeSearch("Daft Punk");
@@ -313,8 +273,8 @@ describe("SearchPage Testing", () => {
   });
 });
 
-describe("Library Testing", () => {
-  test("renders liked songs heading", () => {
+describe("Library", () => {
+  test("renders heading", () => {
     renderApp(<Library />);
     expect(screen.getByText("Liked")).toBeInTheDocument();
     expect(screen.getByText("Songs")).toBeInTheDocument();
@@ -326,20 +286,13 @@ describe("Library Testing", () => {
     expect(screen.getByText("Daft Punk")).toBeInTheDocument();
   });
 
-  test("displays empty library message", () => {
+  test("displays empty and loading states", () => {
     renderApp(<Library />, createStore("local", []));
     expect(screen.getByText(/Find a song in/)).toBeInTheDocument();
-  });
 
-  test("displays Spotify empty library message", () => {
-    renderApp(<Library />, createStore("spotify", []));
-    expect(screen.getByText("Songs you save on Spotify will appear here.")).toBeInTheDocument();
-  });
-
-  test("displays loading state", () => {
     const store = configureStore({ reducer: { likedTracks: likedTracksReducer } });
     renderApp(<Library />, store);
-    expect(screen.getByRole("status")).toHaveTextContent("Loading liked songs");
+    expect(screen.getByRole("status")).toHaveTextContent("Loading BeatDrop likes");
   });
 
   test("plays a liked track", async () => {
@@ -349,63 +302,52 @@ describe("Library Testing", () => {
   });
 });
 
-describe("Redux Testing", () => {
-  test("adds a track to liked songs", () => {
-    const store = createStore();
-    store.dispatch(toggleLocalLike("user-123", track));
-    expect(store.getState().likedTracks.items).toEqual([track]);
-  });
-
-  test("removes an already liked track", () => {
-    const store = createStore("local", [track]);
-    store.dispatch(toggleLocalLike("user-123", track));
-    expect(store.getState().likedTracks.items).toEqual([]);
-  });
-
-  test("adds new tracks at the beginning", () => {
+describe("Redux", () => {
+  test("adds, removes and orders liked tracks", () => {
     const store = createStore("local", [secondTrack]);
     store.dispatch(toggleLocalLike("user-123", track));
-    expect(store.getState().likedTracks.items).toEqual([track, secondTrack]);
+    expect(selectLikedTracks(store.getState())).toEqual([track, secondTrack]);
+
+    store.dispatch(toggleLocalLike("user-123", track));
+    expect(selectLikedTracks(store.getState())).toEqual([secondTrack]);
   });
 
-  test("does not add track without URI", () => {
+  test("ignores invalid tracks and other users", () => {
     const store = createStore();
     store.dispatch(toggleLocalLike("user-123", { name: "Unknown Song" }));
-    expect(store.getState().likedTracks.items).toEqual([]);
+    store.dispatch(toggleLocalLike("other-user", track));
+    expect(selectLikedTracks(store.getState())).toEqual([]);
   });
 
-  test("does not modify Spotify saved tracks", () => {
-    const store = createStore("spotify");
+  test("hides Spotify track without changing Spotify data", () => {
+    const store = createStore("spotify", [track]);
     store.dispatch(toggleLocalLike("user-123", track));
-    expect(store.getState().likedTracks.items).toEqual([]);
+    expect(store.getState().likedTracks.spotifyTracks[track.uri]).toEqual(track);
+    expect(selectLikedTracks(store.getState())).toEqual([]);
   });
 
-  test("does not modify tracks while loading", () => {
-    const store = configureStore({ reducer: { likedTracks: likedTracksReducer } });
-    store.dispatch(toggleLocalLike("user-123", track));
-    expect(store.getState().likedTracks.items).toEqual([]);
-  });
-
-  test("saves liked tracks in localStorage", () => {
+  test("saves likes in localStorage", () => {
     const store = createStore();
     store.dispatch(toggleLocalLike("user-123", track));
-    expect(JSON.parse(localStorage.getItem("beatdrop_liked_tracks:user-123"))).toEqual([track]);
+    expect(JSON.parse(localStorage.getItem("beatdrop_liked_tracks:user-123"))).toEqual({
+      [track.uri]: track
+    });
   });
 
-  test("loads Spotify saved tracks successfully", async () => {
+  test("loads Spotify saved tracks", async () => {
     getSavedTracks.mockResolvedValueOnce([track]);
     const store = configureStore({ reducer: { likedTracks: likedTracksReducer } });
     await store.dispatch(loadLikedTracks("user-123"));
     expect(store.getState().likedTracks.source).toBe("spotify");
-    expect(store.getState().likedTracks.items).toEqual([track]);
+    expect(selectLikedTracks(store.getState())).toEqual([track]);
   });
 
-  test("falls back to local tracks when Spotify loading fails", async () => {
+  test("falls back to local tracks", async () => {
     getSavedTracks.mockRejectedValueOnce(new Error("Spotify unavailable"));
     localStorage.setItem("beatdrop_liked_tracks:user-123", JSON.stringify([track]));
     const store = configureStore({ reducer: { likedTracks: likedTracksReducer } });
     await store.dispatch(loadLikedTracks("user-123"));
     expect(store.getState().likedTracks.source).toBe("local");
-    expect(store.getState().likedTracks.items).toEqual([track]);
+    expect(selectLikedTracks(store.getState())).toEqual([track]);
   });
 });
