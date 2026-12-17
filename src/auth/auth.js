@@ -1,7 +1,7 @@
 import { generateCodeVerifier, generateCodeChallenge } from "./pkce";       
 
 export const CLIENT_ID = import.meta.env.VITE_SPOTIFY_CLIENT_ID;
-export const REDIRECT_URI = "http://127.0.0.1:5173/callback";
+export const REDIRECT_URI = `${window.location.origin}/callback`;
 export const VERIFIER_KEY = "spotify_auth_verifier";
 export const STATE_KEY = "spotify_auth_state";
 const TOKEN_URL = "https://accounts.spotify.com/api/token";
